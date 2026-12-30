@@ -131,6 +131,11 @@ public class ChangeArrivalDeadlineDateTest {
         }
 
         @Override
+        public boolean isUnroutedCargo(String trackingId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void changeDeadline(String trackingId, Date arrivalDeadline) {
             changeCalls++;
             changedId = trackingId;

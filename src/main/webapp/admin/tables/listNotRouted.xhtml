@@ -3,8 +3,8 @@
 	xmlns:f="http://xmlns.jcp.org/jsf/core"
 	xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
 	xmlns:p="http://primefaces.org/ui">
-	<p:outputLabel value="Not Routed Cargo"
-		style="font-size: 2em; font-weight: bold" />
+	<span id="notRoutedCargoHeading" role="heading" aria-level="2" tabindex="-1"
+		style="font-size: 2em; font-weight: bold">Not Routed Cargo</span>
 	<p:separator />
 
 	<span id="deadlineOpenStatus" role="status"></span>
@@ -15,13 +15,29 @@
 			if (status.textContent || document.getElementById(action.id + '_dlg')) {
 				return false;
 			}
+			var trackingId = link.getAttribute('data-deadline-tracking-id');
+			action.setAttribute('data-deadline-opener', trackingId);
 			status.textContent = 'Opening arrival deadline editor...';
 			PrimeFaces.ab({
 				s: action.id, f: 'mainDash', p: action.id,
-				pa: [{name: 'deadlineTrackingId', value: link.getAttribute('data-deadline-tracking-id')}],
-				onco: function() { status.textContent = ''; }
+				pa: [{name: 'deadlineTrackingId', value: trackingId}],
+				onco: function() {
+					status.textContent = '';
+					if (!document.getElementById(action.id + '_dlg')) {
+						focusCargoDeadline(trackingId);
+					}
+				}
 			});
 			return false;
+		}
+
+		function focusCargoDeadline(trackingId) {
+			var links = document.getElementById('mainDash:tableNotRouted')
+				.querySelectorAll('[data-deadline-tracking-id]');
+			var opener = Array.prototype.find.call(links, function(link) {
+				return link.getAttribute('data-deadline-tracking-id') === trackingId;
+			});
+			(opener || document.getElementById('notRoutedCargoHeading')).focus();
 		}
 	</h:outputScript>
 
@@ -30,7 +46,8 @@
 		action="#{listCargo.openDeadlineDialog(param.deadlineTrackingId, changeArrivalDeadlineDateDialog)}">
 		<p:ajax event="dialogReturn"
 			listener="#{changeArrivalDeadlineDateDialog.handleReturn}"
-			update="tableNotRouted" />
+			update="tableNotRouted"
+			oncomplete="focusCargoDeadline(document.getElementById('mainDash:deadlineDialogAction').getAttribute('data-deadline-opener'))" />
 	</p:commandLink>
 
 	<p:dataTable var="cargoNotRouted" value="#{listCargo.notRoutedCargos}"

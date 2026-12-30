@@ -89,9 +89,8 @@ public class ListCargo {
     }
 
     public void openDeadlineDialog(String trackingId, ChangeArrivalDeadlineDateDialog dialog) {
-        CargoRoute cargo = trackingId == null ? null : bookingServiceFacade.loadCargoForRouting(trackingId);
-        if (cargo != null && !cargo.isRouted()) {
-            dialog.showDialog(cargo.getTrackingId());
+        if (trackingId != null && bookingServiceFacade.isUnroutedCargo(trackingId)) {
+            dialog.showDialog(trackingId);
         } else {
             PrimeFaces.current().ajax().update("mainDash");
         }
