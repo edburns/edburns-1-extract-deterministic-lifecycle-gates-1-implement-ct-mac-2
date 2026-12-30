@@ -23,7 +23,12 @@
 				pa: [{name: 'deadlineTrackingId', value: trackingId}],
 				onco: function() {
 					status.textContent = '';
-					if (!document.getElementById(action.id + '_dlg')) {
+					var dialog = document.getElementById(action.id + '_dlg');
+					if (dialog) {
+						dialog.querySelector('.ui-dialog-titlebar-close').addEventListener('click', function() {
+							requestAnimationFrame(function() { focusCargoDeadline(trackingId); });
+						});
+					} else {
 						focusCargoDeadline(trackingId);
 					}
 				}

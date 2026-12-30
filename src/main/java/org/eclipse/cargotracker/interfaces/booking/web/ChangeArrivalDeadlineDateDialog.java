@@ -22,7 +22,6 @@ public class ChangeArrivalDeadlineDateDialog implements Serializable {
         options.put("modal", true);
         options.put("draggable", true);
         options.put("resizable", false);
-        options.put("closable", false);
         options.put("contentWidth", 410);
         options.put("contentHeight", 280);
 
