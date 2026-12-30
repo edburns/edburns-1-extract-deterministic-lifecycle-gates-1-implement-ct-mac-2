@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "campaignId": "dd65cd5c-07e5-486e-b0ee-1a2d945f23f7",
+  "campaignIssueNumber": 1,
+  "campaignShortname": "arrival-deadline-control",
+  "repository": "edburns/edburns-1-extract-deterministic-lifecycle-gates-1-implement-ct-mac-2",
+  "baseBranch": "experiment/shepherd-control",
+  "lessonPropagation": "off",
+  "campaignMetadataDirectory": "1-arrival-deadline-control-remove-before-merge",
+  "lessonsFile": "campaign-lessons.md",
+  "createdBy": {
+    "shepherdTaskVersion": "1.0.5",
+    "stageOutcomeProtocolVersion": 2
+  },
+  "createdAt": "2026-12-30T21:49:28Z"
+}
