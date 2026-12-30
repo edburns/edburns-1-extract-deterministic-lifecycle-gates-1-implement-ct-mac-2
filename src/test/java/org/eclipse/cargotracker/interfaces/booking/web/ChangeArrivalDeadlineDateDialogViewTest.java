@@ -33,6 +33,7 @@ public class ChangeArrivalDeadlineDateDialogViewTest {
         assertEquals("#{changeArrivalDeadlineDate.arrivalDeadlineDate}", picker.getAttribute("value"));
         assertEquals("MM/dd/yyyy", picker.getAttribute("pattern"));
         assertEquals("true", picker.getAttribute("required"));
+        assertEquals(picker.getAttribute("id"), element(view, "http://primefaces.org/ui", "focus").getAttribute("for"));
         assertEquals(picker.getAttribute("id"), element(view, "http://primefaces.org/ui", "message").getAttribute("for"));
         boolean associatedLabel = false;
         for (int i = 0; i < view.getElementsByTagNameNS("http://primefaces.org/ui", "outputLabel").getLength(); i++) {
@@ -74,7 +75,7 @@ public class ChangeArrivalDeadlineDateDialogViewTest {
                 action.getAttribute("action"));
         assertEquals("#{cargoNotRouted.trackingId}",
                 link.getAttributeNS("http://xmlns.jcp.org/jsf/passthrough", "data-deadline-tracking-id"));
-        assertTrue(link.getAttribute("onclick").contains("name:'deadlineTrackingId',value:this.getAttribute("));
+        assertEquals("return requestCargoDeadline(this);", link.getAttribute("onclick"));
         assertEquals("Change arrival deadline for cargo #{cargoNotRouted.trackingId}: #{cargoNotRouted.arrivalDeadlineDate}",
                 link.getAttribute("ariaLabel"));
         assertEquals("#{cargoNotRouted.arrivalDeadlineDate}",

@@ -4,7 +4,6 @@ import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoRoute;
 import org.primefaces.PrimeFaces;
 
-import javax.annotation.PostConstruct;
 import javax.enterprise.context.RequestScoped;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -36,18 +35,16 @@ public class ListCargo {
     private BookingServiceFacade bookingServiceFacade;
 
     public List<CargoRoute> getCargos() {
+        if (cargos == null) {
+            cargos = bookingServiceFacade.listAllCargos();
+        }
         return cargos;
-    }
-
-    @PostConstruct
-    public void init() {
-        cargos = bookingServiceFacade.listAllCargos();
     }
 
     public List<CargoRoute> getRoutedCargos() {
         routedCargos = new ArrayList<>();
 
-        for (CargoRoute route : cargos) {
+        for (CargoRoute route : getCargos()) {
             if (route.isRouted()) {
                 routedCargos.add(route);
             }
@@ -58,7 +55,7 @@ public class ListCargo {
 
     public List<CargoRoute> getRoutedUnclaimedCargos() {
         routedUnclaimedCargos = new ArrayList<>();
-        for (CargoRoute route : cargos) {
+        for (CargoRoute route : getCargos()) {
             if (route.isRouted() && !route.isClaimed()) {
                 routedUnclaimedCargos.add(route);
             }
@@ -70,7 +67,7 @@ public class ListCargo {
     public List<CargoRoute> getClaimedCargos() {
         claimedCargos = new ArrayList<>();
 
-        for (CargoRoute route : cargos) {
+        for (CargoRoute route : getCargos()) {
             if (route.isClaimed()) {
                 claimedCargos.add(route);
             }
@@ -82,7 +79,7 @@ public class ListCargo {
     public List<CargoRoute> getNotRoutedCargos() {
         notRoutedCargos = new ArrayList<>();
 
-        for (CargoRoute route : cargos) {
+        for (CargoRoute route : getCargos()) {
             if (!route.isRouted()) {
                 notRoutedCargos.add(route);
             }
@@ -92,13 +89,12 @@ public class ListCargo {
     }
 
     public void openDeadlineDialog(String trackingId, ChangeArrivalDeadlineDateDialog dialog) {
-        for (CargoRoute cargo : getNotRoutedCargos()) {
-            if (cargo.getTrackingId().equals(trackingId)) {
-                dialog.showDialog(trackingId);
-                return;
-            }
+        CargoRoute cargo = trackingId == null ? null : bookingServiceFacade.loadCargoForRouting(trackingId);
+        if (cargo != null && !cargo.isRouted()) {
+            dialog.showDialog(cargo.getTrackingId());
+        } else {
+            PrimeFaces.current().ajax().update("mainDash");
         }
-        PrimeFaces.current().ajax().update("mainDash");
     }
 
 }

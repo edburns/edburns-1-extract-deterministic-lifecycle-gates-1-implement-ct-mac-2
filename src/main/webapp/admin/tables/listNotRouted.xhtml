@@ -7,6 +7,24 @@
 		style="font-size: 2em; font-weight: bold" />
 	<p:separator />
 
+	<span id="deadlineOpenStatus" role="status"></span>
+	<h:outputScript>
+		function requestCargoDeadline(link) {
+			var action = document.getElementById('mainDash:deadlineDialogAction');
+			var status = document.getElementById('deadlineOpenStatus');
+			if (status.textContent || document.getElementById(action.id + '_dlg')) {
+				return false;
+			}
+			status.textContent = 'Opening arrival deadline editor...';
+			PrimeFaces.ab({
+				s: action.id, f: 'mainDash', p: action.id,
+				pa: [{name: 'deadlineTrackingId', value: link.getAttribute('data-deadline-tracking-id')}],
+				onco: function() { status.textContent = ''; }
+			});
+			return false;
+		}
+	</h:outputScript>
+
 	<!-- Keep dialog open and return requests independent of changing table row indices. -->
 	<p:commandLink id="deadlineDialogAction" style="display: none;"
 		action="#{listCargo.openDeadlineDialog(param.deadlineTrackingId, changeArrivalDeadlineDateDialog)}">
@@ -57,7 +75,7 @@
 			<p:commandLink
 				ariaLabel="Change arrival deadline for cargo #{cargoNotRouted.trackingId}: #{cargoNotRouted.arrivalDeadlineDate}"
 				pt:data-deadline-tracking-id="#{cargoNotRouted.trackingId}"
-				onclick="PrimeFaces.ab({s:'mainDash:deadlineDialogAction',f:'mainDash',p:'mainDash:deadlineDialogAction',pa:[{name:'deadlineTrackingId',value:this.getAttribute('data-deadline-tracking-id')}]}); return false;"
+				onclick="return requestCargoDeadline(this);"
 				style="text-decoration: none;" id="arrivalDeadlineToUpdate">
 				<h:outputText value="#{cargoNotRouted.arrivalDeadlineDate}" />
 				<i class="fa fa-edit" style="color: #999999;" />
