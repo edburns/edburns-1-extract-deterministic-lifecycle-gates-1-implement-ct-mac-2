@@ -34,6 +34,18 @@ public class ChangeArrivalDeadlineDateTest {
     }
 
     @Test
+    public void loadAcceptsLocalizedDecimalDigits() throws Exception {
+        FacadeSpy facade = new FacadeSpy();
+        facade.cargo = cargo("\u0660\u0663/\u0661\u0665/\u0662\u0660\u0661\u0664");
+        ChangeArrivalDeadlineDate editor = editor(facade);
+
+        editor.load();
+
+        assertEquals(new SimpleDateFormat("MM/dd/yyyy").parse("03/15/2014"),
+                editor.getArrivalDeadlineDate());
+    }
+
+    @Test
     public void loadRejectsMalformedDatesAndClearsPreviousState() throws Exception {
         FacadeSpy facade = new FacadeSpy();
         ChangeArrivalDeadlineDate editor = editor(facade);

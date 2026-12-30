@@ -52,7 +52,7 @@ public class ChangeArrivalDeadlineDate implements Serializable {
         format.setLenient(false);
         ParsePosition position = new ParsePosition(0);
         Date parsed = date == null ? null : format.parse(date, position);
-        if (date == null || !date.matches("[0-9]{2}/[0-9]{2}/[0-9]{4}")
+        if (date == null || !date.matches("\\p{Nd}{2}/\\p{Nd}{2}/\\p{Nd}{4}")
                 || parsed == null || position.getIndex() != date.length()) {
             throw new IllegalStateException("Invalid cargo arrival deadline date: " + date);
         }
