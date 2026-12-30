@@ -1,14 +1,22 @@
 <div id="id_list_compl_cargoes" xmlns="http://www.w3.org/1999/xhtml"
 	xmlns:h="http://xmlns.jcp.org/jsf/html"
 	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
 	xmlns:p="http://primefaces.org/ui">
 	<p:outputLabel value="Not Routed Cargo"
 		style="font-size: 2em; font-weight: bold" />
 	<p:separator />
 
-	<p:dataTable var="cargoNotRouted" value="#{notRoutedCargoTable.renderedCargos}"
+	<!-- Keep dialog open and return requests independent of changing table row indices. -->
+	<p:commandLink id="deadlineDialogAction" style="display: none;"
+		action="#{listCargo.openDeadlineDialog(param.deadlineTrackingId, changeArrivalDeadlineDateDialog)}">
+		<p:ajax event="dialogReturn"
+			listener="#{changeArrivalDeadlineDateDialog.handleReturn}"
+			update="tableNotRouted" />
+	</p:commandLink>
+
+	<p:dataTable var="cargoNotRouted" value="#{listCargo.notRoutedCargos}"
 		style="text-align: center;" id="tableNotRouted">
-		<f:event type="preRenderComponent" listener="#{notRoutedCargoTable.refresh}" />
 
 		<p:column headerText="Tracking ID" width="94">
 			<h:link id="trackingId" value="#{cargoNotRouted.trackingId}"
@@ -47,14 +55,12 @@
 
 		<p:column headerText="Deadline">
 			<p:commandLink
-				action="#{notRoutedCargoTable.openDeadlineDialog(cargoNotRouted.trackingId, changeArrivalDeadlineDateDialog)}"
 				ariaLabel="Change arrival deadline for cargo #{cargoNotRouted.trackingId}: #{cargoNotRouted.arrivalDeadlineDate}"
+				pt:data-deadline-tracking-id="#{cargoNotRouted.trackingId}"
+				onclick="PrimeFaces.ab({s:'mainDash:deadlineDialogAction',f:'mainDash',p:'mainDash:deadlineDialogAction',pa:[{name:'deadlineTrackingId',value:this.getAttribute('data-deadline-tracking-id')}]}); return false;"
 				style="text-decoration: none;" id="arrivalDeadlineToUpdate">
 				<h:outputText value="#{cargoNotRouted.arrivalDeadlineDate}" />
 				<i class="fa fa-edit" style="color: #999999;" />
-				<p:ajax event="dialogReturn"
-					listener="#{changeArrivalDeadlineDateDialog.handleReturn}"
-					update="tableNotRouted" />
 				<p:tooltip id="deadlineUpdateToolTipFade" for="arrivalDeadlineToUpdate"
 					value="Click to change cargo arrival deadline date." />
 			</p:commandLink>

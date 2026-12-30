@@ -2,6 +2,7 @@ package org.eclipse.cargotracker.interfaces.booking.web;
 
 import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoRoute;
+import org.primefaces.PrimeFaces;
 
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.RequestScoped;
@@ -88,6 +89,16 @@ public class ListCargo {
         }
 
         return notRoutedCargos;
+    }
+
+    public void openDeadlineDialog(String trackingId, ChangeArrivalDeadlineDateDialog dialog) {
+        for (CargoRoute cargo : getNotRoutedCargos()) {
+            if (cargo.getTrackingId().equals(trackingId)) {
+                dialog.showDialog(trackingId);
+                return;
+            }
+        }
+        PrimeFaces.current().ajax().update("mainDash");
     }
 
 }

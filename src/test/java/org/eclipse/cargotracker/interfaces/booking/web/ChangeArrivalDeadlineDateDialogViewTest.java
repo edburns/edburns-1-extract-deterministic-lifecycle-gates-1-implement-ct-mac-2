@@ -58,20 +58,23 @@ public class ChangeArrivalDeadlineDateDialogViewTest {
                 "src/main/webapp/admin/tables/listNotRouted.xhtml"));
 
         Element link = null;
+        Element action = null;
         for (int i = 0; i < view.getElementsByTagNameNS("http://primefaces.org/ui", "commandLink").getLength(); i++) {
             Element candidate = (Element) view.getElementsByTagNameNS("http://primefaces.org/ui", "commandLink").item(i);
             if ("arrivalDeadlineToUpdate".equals(candidate.getAttribute("id"))) {
                 link = candidate;
+            } else if ("deadlineDialogAction".equals(candidate.getAttribute("id"))) {
+                action = candidate;
             }
         }
         assertNotNull(link);
-        Element table = element(view, "http://primefaces.org/ui", "dataTable");
-        assertEquals("#{notRoutedCargoTable.renderedCargos}", table.getAttribute("value"));
-        Element refresh = (Element) table.getElementsByTagNameNS("http://xmlns.jcp.org/jsf/core", "event").item(0);
-        assertEquals("preRenderComponent", refresh.getAttribute("type"));
-        assertEquals("#{notRoutedCargoTable.refresh}", refresh.getAttribute("listener"));
-        assertEquals("#{notRoutedCargoTable.openDeadlineDialog(cargoNotRouted.trackingId, changeArrivalDeadlineDateDialog)}",
-                link.getAttribute("action"));
+        assertNotNull(action);
+        assertSame(element(view, "http://primefaces.org/ui", "dataTable").getParentNode(), action.getParentNode());
+        assertEquals("#{listCargo.openDeadlineDialog(param.deadlineTrackingId, changeArrivalDeadlineDateDialog)}",
+                action.getAttribute("action"));
+        assertEquals("#{cargoNotRouted.trackingId}",
+                link.getAttributeNS("http://xmlns.jcp.org/jsf/passthrough", "data-deadline-tracking-id"));
+        assertTrue(link.getAttribute("onclick").contains("name:'deadlineTrackingId',value:this.getAttribute("));
         assertEquals("Change arrival deadline for cargo #{cargoNotRouted.trackingId}: #{cargoNotRouted.arrivalDeadlineDate}",
                 link.getAttribute("ariaLabel"));
         assertEquals("#{cargoNotRouted.arrivalDeadlineDate}",
@@ -79,7 +82,7 @@ public class ChangeArrivalDeadlineDateDialogViewTest {
                         .getAttribute("value"));
         assertEquals("fa fa-edit", ((Element) link.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "i").item(0))
                 .getAttribute("class"));
-        Element ajax = (Element) link.getElementsByTagNameNS("http://primefaces.org/ui", "ajax").item(0);
+        Element ajax = (Element) action.getElementsByTagNameNS("http://primefaces.org/ui", "ajax").item(0);
         assertEquals("dialogReturn", ajax.getAttribute("event"));
         assertEquals("#{changeArrivalDeadlineDateDialog.handleReturn}", ajax.getAttribute("listener"));
         assertEquals("tableNotRouted", ajax.getAttribute("update"));
