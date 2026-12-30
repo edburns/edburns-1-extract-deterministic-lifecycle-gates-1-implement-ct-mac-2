@@ -50,6 +50,37 @@ public class ChangeArrivalDeadlineDateDialogViewTest {
         assertFalse(update.hasAttribute("oncomplete"));
     }
 
+    @Test
+    public void notRoutedTableOpensDeadlineDialogAndRefreshesOnReturn() throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+        Document view = factory.newDocumentBuilder().parse(new File(
+                "src/main/webapp/admin/tables/listNotRouted.xhtml"));
+
+        Element link = null;
+        for (int i = 0; i < view.getElementsByTagNameNS("http://primefaces.org/ui", "commandLink").getLength(); i++) {
+            Element candidate = (Element) view.getElementsByTagNameNS("http://primefaces.org/ui", "commandLink").item(i);
+            if ("arrivalDeadlineToUpdate".equals(candidate.getAttribute("id"))) {
+                link = candidate;
+            }
+        }
+        assertNotNull(link);
+        assertEquals("#{changeArrivalDeadlineDateDialog.showDialog(cargoNotRouted.trackingId)}",
+                link.getAttribute("action"));
+        assertEquals("#{cargoNotRouted.arrivalDeadlineDate}",
+                ((Element) link.getElementsByTagNameNS("http://xmlns.jcp.org/jsf/html", "outputText").item(0))
+                        .getAttribute("value"));
+        assertEquals("fa fa-edit", ((Element) link.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "i").item(0))
+                .getAttribute("class"));
+        Element ajax = (Element) link.getElementsByTagNameNS("http://primefaces.org/ui", "ajax").item(0);
+        assertEquals("dialogReturn", ajax.getAttribute("event"));
+        assertEquals("#{changeArrivalDeadlineDateDialog.handleReturn}", ajax.getAttribute("listener"));
+        assertEquals("tableNotRouted", ajax.getAttribute("update"));
+        Element tooltip = (Element) link.getElementsByTagNameNS("http://primefaces.org/ui", "tooltip").item(0);
+        assertEquals("arrivalDeadlineToUpdate", tooltip.getAttribute("for"));
+        assertEquals("Click to change cargo arrival deadline date.", tooltip.getAttribute("value"));
+    }
+
     private static Element element(Document view, String namespace, String name) {
         return (Element) view.getElementsByTagNameNS(namespace, name).item(0);
     }
