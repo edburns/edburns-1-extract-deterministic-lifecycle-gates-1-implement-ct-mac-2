@@ -6,8 +6,9 @@
 		style="font-size: 2em; font-weight: bold" />
 	<p:separator />
 
-	<p:dataTable var="cargoNotRouted" value="#{listCargo.notRoutedCargos}"
+	<p:dataTable var="cargoNotRouted" value="#{notRoutedCargoTable.renderedCargos}"
 		style="text-align: center;" id="tableNotRouted">
+		<f:event type="preRenderComponent" listener="#{notRoutedCargoTable.refresh}" />
 
 		<p:column headerText="Tracking ID" width="94">
 			<h:link id="trackingId" value="#{cargoNotRouted.trackingId}"
@@ -46,7 +47,8 @@
 
 		<p:column headerText="Deadline">
 			<p:commandLink
-				action="#{changeArrivalDeadlineDateDialog.showDialog(cargoNotRouted.trackingId)}"
+				action="#{notRoutedCargoTable.openDeadlineDialog(cargoNotRouted.trackingId, changeArrivalDeadlineDateDialog)}"
+				ariaLabel="Change arrival deadline for cargo #{cargoNotRouted.trackingId}: #{cargoNotRouted.arrivalDeadlineDate}"
 				style="text-decoration: none;" id="arrivalDeadlineToUpdate">
 				<h:outputText value="#{cargoNotRouted.arrivalDeadlineDate}" />
 				<i class="fa fa-edit" style="color: #999999;" />

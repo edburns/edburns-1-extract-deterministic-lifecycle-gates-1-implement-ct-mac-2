@@ -65,8 +65,15 @@ public class ChangeArrivalDeadlineDateDialogViewTest {
             }
         }
         assertNotNull(link);
-        assertEquals("#{changeArrivalDeadlineDateDialog.showDialog(cargoNotRouted.trackingId)}",
+        Element table = element(view, "http://primefaces.org/ui", "dataTable");
+        assertEquals("#{notRoutedCargoTable.renderedCargos}", table.getAttribute("value"));
+        Element refresh = (Element) table.getElementsByTagNameNS("http://xmlns.jcp.org/jsf/core", "event").item(0);
+        assertEquals("preRenderComponent", refresh.getAttribute("type"));
+        assertEquals("#{notRoutedCargoTable.refresh}", refresh.getAttribute("listener"));
+        assertEquals("#{notRoutedCargoTable.openDeadlineDialog(cargoNotRouted.trackingId, changeArrivalDeadlineDateDialog)}",
                 link.getAttribute("action"));
+        assertEquals("Change arrival deadline for cargo #{cargoNotRouted.trackingId}: #{cargoNotRouted.arrivalDeadlineDate}",
+                link.getAttribute("ariaLabel"));
         assertEquals("#{cargoNotRouted.arrivalDeadlineDate}",
                 ((Element) link.getElementsByTagNameNS("http://xmlns.jcp.org/jsf/html", "outputText").item(0))
                         .getAttribute("value"));
