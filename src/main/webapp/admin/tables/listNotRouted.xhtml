@@ -1,10 +1,70 @@
 <div id="id_list_compl_cargoes" xmlns="http://www.w3.org/1999/xhtml"
 	xmlns:h="http://xmlns.jcp.org/jsf/html"
 	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
 	xmlns:p="http://primefaces.org/ui">
-	<p:outputLabel value="Not Routed Cargo"
-		style="font-size: 2em; font-weight: bold" />
+	<span id="notRoutedCargoHeading" role="heading" aria-level="2" tabindex="-1"
+		style="font-size: 2em; font-weight: bold">Not Routed Cargo</span>
 	<p:separator />
+
+	<span id="deadlineOpenStatus" role="status"></span>
+	<h:outputScript>
+		function requestCargoDeadline(link) {
+			var action = document.getElementById('mainDash:deadlineDialogAction');
+			var status = document.getElementById('deadlineOpenStatus');
+			if (status.textContent || document.getElementById(action.id + '_dlg')) {
+				return false;
+			}
+			var trackingId = link.getAttribute('data-deadline-tracking-id');
+			action.setAttribute('data-deadline-opener', trackingId);
+			status.textContent = 'Opening arrival deadline editor...';
+			PrimeFaces.ab({
+				s: action.id, f: 'mainDash', p: action.id,
+				pa: [{name: 'deadlineTrackingId', value: trackingId}],
+				onco: function() {
+					status.textContent = '';
+					var dialog = document.getElementById(action.id + '_dlg');
+					if (dialog) {
+						var close = dialog.querySelector('.ui-dialog-titlebar-close');
+						close.setAttribute('aria-label', 'Close arrival deadline editor');
+						close.addEventListener('click', function(event) {
+							if (dialog.querySelector('iframe[data-deadline-saving]')) {
+								event.preventDefault();
+								event.stopImmediatePropagation();
+								return;
+							}
+							requestAnimationFrame(function() { focusCargoDeadline(trackingId); });
+							PrimeFaces.ab({
+								s: action.id, f: 'mainDash', p: action.id,
+								onco: function() { focusCargoDeadline(trackingId); }
+							});
+						}, true);
+					} else {
+						focusCargoDeadline(trackingId);
+					}
+				}
+			});
+			return false;
+		}
+
+		function focusCargoDeadline(trackingId) {
+			var links = document.getElementById('mainDash:tableNotRouted')
+				.querySelectorAll('[data-deadline-tracking-id]');
+			var opener = Array.prototype.find.call(links, function(link) {
+				return link.getAttribute('data-deadline-tracking-id') === trackingId;
+			});
+			(opener || document.getElementById('notRoutedCargoHeading')).focus();
+		}
+	</h:outputScript>
+
+	<!-- Keep dialog open and return requests independent of changing table row indices. -->
+	<p:commandLink id="deadlineDialogAction" style="display: none;"
+		action="#{listCargo.openDeadlineDialog(param.deadlineTrackingId, changeArrivalDeadlineDateDialog)}">
+		<p:ajax event="dialogReturn"
+			listener="#{changeArrivalDeadlineDateDialog.handleReturn}"
+			update="tableNotRouted"
+			oncomplete="focusCargoDeadline(document.getElementById('mainDash:deadlineDialogAction').getAttribute('data-deadline-opener'))" />
+	</p:commandLink>
 
 	<p:dataTable var="cargoNotRouted" value="#{listCargo.notRoutedCargos}"
 		style="text-align: center;" id="tableNotRouted">
@@ -45,7 +105,16 @@
 		</p:column>
 
 		<p:column headerText="Deadline">
-			<h:outputText value="#{cargoNotRouted.arrivalDeadlineDate}" />
+			<p:commandLink
+				ariaLabel="Change arrival deadline for cargo #{cargoNotRouted.trackingId}: #{cargoNotRouted.arrivalDeadlineDate}"
+				pt:data-deadline-tracking-id="#{cargoNotRouted.trackingId}"
+				onclick="return requestCargoDeadline(this);"
+				style="text-decoration: none;" id="arrivalDeadlineToUpdate">
+				<h:outputText value="#{cargoNotRouted.arrivalDeadlineDate}" />
+				<i class="fa fa-edit" style="color: #999999;" />
+				<p:tooltip id="deadlineUpdateToolTipFade" for="arrivalDeadlineToUpdate"
+					value="Click to change cargo arrival deadline date." />
+			</p:commandLink>
 		</p:column>
 	</p:dataTable>
 </div>

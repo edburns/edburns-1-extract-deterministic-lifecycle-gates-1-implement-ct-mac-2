@@ -61,6 +61,12 @@ public class DefaultBookingServiceFacade implements BookingServiceFacade,
     }
 
     @Override
+    public boolean isUnroutedCargo(String trackingId) {
+        Cargo cargo = cargoRepository.find(new TrackingId(trackingId));
+        return cargo != null && cargo.getItinerary().getLegs().isEmpty();
+    }
+
+    @Override
     public void assignCargoToRoute(String trackingIdStr,
                                    RouteCandidate routeCandidateDTO) {
         Itinerary itinerary = new ItineraryCandidateDtoAssembler()

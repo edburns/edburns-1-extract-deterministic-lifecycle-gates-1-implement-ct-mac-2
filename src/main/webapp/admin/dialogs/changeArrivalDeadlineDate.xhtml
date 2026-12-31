@@ -13,6 +13,7 @@
 <h:body>
     <div class="ui-g full-page">
         <h:form>
+            <p:focus for="deadline"/>
             <h:panelGrid columns="2" cellpadding="15">
                 <p:outputLabel value="Origin:"/>
                 <h:outputText value="#{changeArrivalDeadlineDate.cargo.originName}"/>
@@ -30,6 +31,9 @@
                 <p:commandButton value="Cancel" action="#{changeArrivalDeadlineDateDialog.cancel()}"
                                  process="@this"/>
                 <p:commandButton value="Update" action="#{changeArrivalDeadlineDate.changeArrivalDeadline()}"
+                                 timeout="30000"
+                                 onstart="if (window.frameElement) window.frameElement.setAttribute('data-deadline-saving', '')"
+                                 oncomplete="if (window.frameElement) window.frameElement.removeAttribute('data-deadline-saving')"
                                  update="@form"/>
             </h:panelGrid>
         </h:form>

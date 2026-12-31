@@ -17,6 +17,8 @@ public interface BookingServiceFacade {
 
     CargoRoute loadCargoForRouting(String trackingId);
 
+    boolean isUnroutedCargo(String trackingId);
+
     void assignCargoToRoute(String trackingId, RouteCandidate route);
 
     void changeDestination(String trackingId, String destinationUnLocode);
