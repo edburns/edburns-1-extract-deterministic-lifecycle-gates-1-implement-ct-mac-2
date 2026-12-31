@@ -25,9 +25,20 @@
 					status.textContent = '';
 					var dialog = document.getElementById(action.id + '_dlg');
 					if (dialog) {
-						dialog.querySelector('.ui-dialog-titlebar-close').addEventListener('click', function() {
+						var close = dialog.querySelector('.ui-dialog-titlebar-close');
+						close.setAttribute('aria-label', 'Close arrival deadline editor');
+						close.addEventListener('click', function(event) {
+							if (dialog.querySelector('iframe[data-deadline-saving]')) {
+								event.preventDefault();
+								event.stopImmediatePropagation();
+								return;
+							}
 							requestAnimationFrame(function() { focusCargoDeadline(trackingId); });
-						});
+							PrimeFaces.ab({
+								s: action.id, f: 'mainDash', p: action.id,
+								onco: function() { focusCargoDeadline(trackingId); }
+							});
+						}, true);
 					} else {
 						focusCargoDeadline(trackingId);
 					}

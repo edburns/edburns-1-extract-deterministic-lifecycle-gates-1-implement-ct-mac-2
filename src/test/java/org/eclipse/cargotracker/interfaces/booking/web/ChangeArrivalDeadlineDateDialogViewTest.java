@@ -48,7 +48,7 @@ public class ChangeArrivalDeadlineDateDialogViewTest {
         assertEquals("@this", cancel.getAttribute("process"));
         assertEquals("#{changeArrivalDeadlineDate.changeArrivalDeadline()}", update.getAttribute("action"));
         assertEquals("@form", update.getAttribute("update"));
-        assertFalse(update.hasAttribute("oncomplete"));
+        assertTrue(update.getAttribute("oncomplete").contains("removeAttribute('data-deadline-saving')"));
     }
 
     @Test
